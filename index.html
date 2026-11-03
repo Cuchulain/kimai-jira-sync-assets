@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Kimai Jira Sync connects Kimai timesheets with Jira worklogs, imports Jira tasks into Kimai, and keeps teams in sync without manual double entry.">
     <title>Kimai Jira Sync — Time tracking that reaches Jira automatically</title>
+    <link rel="canonical" href="https://kimai-jira-sync.jancejka.cz/">
+    <link rel="alternate" hreflang="en" href="https://kimai-jira-sync.jancejka.cz/">
+    <link rel="alternate" hreflang="cs" href="https://kimai-jira-sync.jancejka.cz/cs/">
+    <link rel="alternate" hreflang="x-default" href="https://kimai-jira-sync.jancejka.cz/">
 
     <link rel="stylesheet" href="styles/tailwind.css">
     <script defer src="https://analytics.rebma.cz/script.js" data-website-id="283f619c-dbec-4424-8a24-4381656e8cde"></script>
@@ -85,9 +89,13 @@
             </div>
         </div>
 
-        <div class="hidden items-center gap-3 md:flex">
-            <a href="https://github.com/Cuchulain/kimai-jira-sync-assets/tree/main/dist" data-umami-event="public-release" data-umami-event-placement="header" target="_blank" rel="noopener noreferrer" class="rounded-full border border-slate-400/30 px-4 py-2 text-sm font-semibold text-slate-100 transition hover:border-emerald-300/50 hover:text-white">Public release</a>
-            <a href="https://witcher.lemonsqueezy.com/checkout/buy/04e1eaf8-8595-4272-b30a-597ff53a2988" data-umami-event="buy-click" data-umami-event-placement="header" target="_blank" rel="noopener noreferrer" class="rounded-full bg-emerald-300 px-4 py-2 text-sm font-bold text-slate-950 transition hover:bg-emerald-200">Buy on Lemon Squeezy</a>
+        <div class="flex items-center gap-3">
+            <nav aria-label="Language" class="flex items-center rounded-full border border-slate-400/30 p-1 text-xs font-bold">
+                <span aria-current="page" class="rounded-full bg-slate-100/10 px-2.5 py-1 text-white">EN</span>
+                <a href="cs/" hreflang="cs" lang="cs" data-umami-event="language-switch" data-umami-event-lang="cs" class="rounded-full px-2.5 py-1 text-slate-300 transition hover:text-white">CZ</a>
+            </nav>
+            <a href="https://github.com/Cuchulain/kimai-jira-sync-assets/tree/main/dist" data-umami-event="public-release" data-umami-event-placement="header" target="_blank" rel="noopener noreferrer" class="hidden rounded-full border md:inline-flex border-slate-400/30 px-4 py-2 text-sm font-semibold text-slate-100 transition hover:border-emerald-300/50 hover:text-white">Public release</a>
+            <a href="https://witcher.lemonsqueezy.com/checkout/buy/04e1eaf8-8595-4272-b30a-597ff53a2988" data-umami-event="buy-click" data-umami-event-placement="header" target="_blank" rel="noopener noreferrer" class="hidden rounded-full bg-emerald-300 md:inline-flex px-4 py-2 text-sm font-bold text-slate-950 transition hover:bg-emerald-200">Buy on Lemon Squeezy</a>
         </div>
     </header>
 

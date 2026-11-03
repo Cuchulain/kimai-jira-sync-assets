@@ -1,6 +1,6 @@
 # kimai-jira-sync-assets
 
-Static landing page assets for Kimai Jira Sync.
+Static landing page assets for Kimai Jira Sync, in English (`index.html`) and Czech (`cs/index.html`).
 
 ## Local development
 
@@ -16,3 +16,5 @@ pnpm run build:css
 For live CSS rebuilding while editing:
 
 pnpm run watch:css
+
+Both language versions share `styles/tailwind.css`, so rebuild after editing either of them.

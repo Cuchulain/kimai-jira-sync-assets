@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="cs" class="h-full scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Kimai Jira Sync propojuje časové záznamy Kimai s worklogy v Jiře, importuje úkoly z Jiry do Kimai a drží tým v synchronizaci bez ručního zadávání dvakrát.">
+    <title>Kimai Jira Sync — Odpracovaný čas se do Jiry dostane sám</title>
+    <link rel="canonical" href="https://kimai-jira-sync.jancejka.cz/cs/">
+    <link rel="alternate" hreflang="en" href="https://kimai-jira-sync.jancejka.cz/">
+    <link rel="alternate" hreflang="cs" href="https://kimai-jira-sync.jancejka.cz/cs/">
+    <link rel="alternate" hreflang="x-default" href="https://kimai-jira-sync.jancejka.cz/">
+
+    <link rel="stylesheet" href="../styles/tailwind.css">
+    <script defer src="https://analytics.rebma.cz/script.js" data-website-id="283f619c-dbec-4424-8a24-4381656e8cde"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Syne:wght@500;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(118, 229, 201, 0.18), transparent 0 30%),
+                radial-gradient(circle at top right, rgba(131, 207, 255, 0.16), transparent 0 28%),
+                linear-gradient(135deg, #050b14 0%, #07111f 42%, #0a1628 100%);
+            color: #edf4ff;
+        }
+
+        .grain::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.08;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+            background-size: 22px 22px;
+            mask-image: radial-gradient(circle at center, black, transparent 82%);
+        }
+
+        .section-card {
+            background: linear-gradient(180deg, rgba(12, 23, 40, 0.88), rgba(10, 19, 33, 0.92));
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            backdrop-filter: blur(10px);
+        }
+
+        .glow-ring {
+            box-shadow:
+                0 0 0 1px rgba(118, 229, 201, 0.18),
+                0 16px 60px rgba(7, 17, 31, 0.45);
+        }
+
+        .ph-badge {
+            display: inline-flex;
+            border-radius: 16px;
+            opacity: 0.82;
+            transition: transform 180ms ease, opacity 180ms ease, filter 180ms ease;
+            filter: saturate(0.92);
+        }
+
+        .ph-badge:hover {
+            transform: translateY(-1px);
+            opacity: 1;
+            filter: saturate(1);
+        }
+
+        .ph-badge img {
+            display: block;
+            width: 250px;
+            max-width: 100%;
+            height: 54px;
+            border: 0;
+            border-radius: 12px;
+            background: transparent;
+        }
+    </style>
+</head>
+<body class="grain min-h-full antialiased">
+<div class="relative isolate overflow-hidden">
+    <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top,rgba(131,207,255,0.1),transparent_0_35%)]"></div>
+
+    <header class="mx-auto flex max-w-7xl items-center justify-between px-4 py-5 sm:px-6 lg:px-8">
+        <div class="flex items-center gap-3">
+            <div class="flex h-11 w-11 items-center justify-center rounded-2xl border border-emerald-300/30 bg-emerald-300/10 text-lg shadow-soft">⏱️</div>
+            <div>
+                <div class="font-display text-lg font-bold tracking-tight text-white">Kimai Jira Sync</div>
+                <div class="text-sm text-slate-300">Komerční plugin pro Kimai</div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <nav aria-label="Jazyk" class="flex items-center rounded-full border border-slate-400/30 p-1 text-xs font-bold">
+                <a href="../" hreflang="en" lang="en" data-umami-event="language-switch" data-umami-event-lang="en" class="rounded-full px-2.5 py-1 text-slate-300 transition hover:text-white">EN</a>
+                <span aria-current="page" class="rounded-full bg-slate-100/10 px-2.5 py-1 text-white">CZ</span>
+            </nav>
+            <a href="https://github.com/Cuchulain/kimai-jira-sync-assets/tree/main/dist" data-umami-event="public-release" data-umami-event-placement="header" target="_blank" rel="noopener noreferrer" class="hidden rounded-full border md:inline-flex border-slate-400/30 px-4 py-2 text-sm font-semibold text-slate-100 transition hover:border-emerald-300/50 hover:text-white">Veřejné vydání</a>
+            <a href="https://witcher.lemonsqueezy.com/checkout/buy/04e1eaf8-8595-4272-b30a-597ff53a2988" data-umami-event="buy-click" data-umami-event-placement="header" target="_blank" rel="noopener noreferrer" class="hidden rounded-full bg-emerald-300 md:inline-flex px-4 py-2 text-sm font-bold text-slate-950 transition hover:bg-emerald-200">Koupit na Lemon Squeezy</a>
+        </div>
+    </header>
+
+    <main>
+        <section class="mx-auto grid max-w-7xl gap-10 px-4 pb-12 pt-4 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:pb-20 lg:pt-8">
+            <div class="flex flex-col justify-center">
+                <div class="mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-emerald-300/25 bg-emerald-300/10 px-3 py-1 text-sm font-semibold text-emerald-100">
+                    <span class="h-2 w-2 rounded-full bg-emerald-300"></span>
+                    Kimai → Jira bez dvojího zadávání
+                </div>
+
+                <h1 class="font-display text-4xl font-extrabold leading-none text-white sm:text-5xl lg:text-6xl">
+                    Odpracovaný čas se do Jiry dostane sám.
+                </h1>
+
+                <p class="mt-5 max-w-2xl text-lg text-slate-300 sm:text-xl">
+                    Udělejte z Kimai pohodlné rozhraní pro worklogy v Jiře. Synchronizujte vytvořené, upravené i smazané
+                    časové záznamy, importujte úkoly z Jiry jako činnosti a mějte všechny projekty v souladu s menší administrativou.
+                </p>
+
+                <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+                    <a id="download-release"
+                       data-umami-event="download-release"
+                       data-umami-event-placement="hero"
+                       href="https://github.com/Cuchulain/kimai-jira-sync-assets/raw/refs/heads/main/dist/KimaiJiraSyncBundle.zip"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="inline-flex items-center justify-center rounded-full bg-emerald-300 px-6 py-3 text-base font-bold text-slate-950 shadow-soft transition hover:bg-emerald-200">
+                        Stáhnout nejnovější ZIP
+                    </a>
+                    <a href="https://witcher.lemonsqueezy.com/checkout/buy/04e1eaf8-8595-4272-b30a-597ff53a2988"
+                       data-umami-event="buy-click"
+                       data-umami-event-placement="hero"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="inline-flex items-center justify-center rounded-full border border-slate-300/30 px-6 py-3 text-base font-semibold text-white transition hover:border-sky-300/60 hover:bg-slate-900/40">
+                        Koupit licenci
+                    </a>
+                </div>
+
+                <p class="mt-3 text-sm text-slate-400">
+                    Odkaz vždy vede na nejnovější veřejné vydání na GitHubu.
+                </p>
+
+                <dl class="mt-8 grid gap-3 sm:grid-cols-3">
+                    <div class="section-card rounded-2xl p-4">
+                        <dt class="text-sm text-slate-400">Synchronizace</dt>
+                        <dd class="mt-1 text-lg font-bold text-white">Vytvoření · Úprava · Smazání</dd>
+                    </div>
+                    <div class="section-card rounded-2xl p-4">
+                        <dt class="text-sm text-slate-400">Import úkolů</dt>
+                        <dd class="mt-1 text-lg font-bold text-white">Otevřené úkoly Jiry → činnosti Kimai</dd>
+                    </div>
+                    <div class="section-card rounded-2xl p-4">
+                        <dt class="text-sm text-slate-400">Zabezpečení</dt>
+                        <dd class="mt-1 text-lg font-bold text-white">Šifrování tokenů AES-256</dd>
+                    </div>
+                </dl>
+            </div>
+
+            <div class="relative">
+                <div class="absolute -left-8 top-10 hidden h-32 w-32 rounded-full bg-emerald-300/15 blur-3xl lg:block"></div>
+                <div class="absolute -right-8 bottom-4 hidden h-36 w-36 rounded-full bg-sky-300/15 blur-3xl lg:block"></div>
+
+                <div class="section-card glow-ring relative overflow-hidden rounded-[28px] p-4 sm:p-5">
+                    <div class="mb-4 flex items-center justify-between rounded-2xl border border-slate-400/20 bg-slate-950/40 px-4 py-3 text-sm text-slate-300">
+                        <div class="font-semibold text-white">Ukázka postupu</div>
+                        <div class="rounded-full border border-emerald-300/30 bg-emerald-300/10 px-2.5 py-1 text-xs font-bold text-emerald-100">Automatická synchronizace zapnuta</div>
+                    </div>
+
+                    <div class="grid gap-4">
+                        <div class="rounded-2xl border border-slate-400/20 bg-slate-950/40 p-4">
+                            <div class="text-sm font-semibold text-slate-200">1. Zaznamenejte čas v Kimai</div>
+                            <div class="mt-2 flex items-center justify-between rounded-xl bg-slate-900/80 px-3 py-2 text-sm text-slate-300">
+                                <span>Upřesnění funkce · 1 h 30 min</span>
+                                <span class="rounded-full bg-sky-300/15 px-2 py-1 text-xs font-semibold text-sky-100">KAN-3</span>
+                            </div>
+                        </div>
+                        <div class="grid gap-3 sm:grid-cols-3">
+                            <div class="rounded-2xl border border-slate-400/20 bg-slate-950/40 p-4 sm:col-span-1">
+                                <div class="text-sm font-semibold text-white">2. Párování s úkolem</div>
+                                <p class="mt-2 text-sm text-slate-400">Pomocí metapole činnosti nebo jednoduché předpony, např. PROJEKT-123.</p>
+                            </div>
+                            <div class="rounded-2xl border border-slate-400/20 bg-slate-950/40 p-4 sm:col-span-2">
+                                <div class="text-sm font-semibold text-white">3. Worklog v Jiře se objeví okamžitě</div>
+                                <p class="mt-2 text-sm text-slate-400">Žádné kopírování, žádné zapomenuté záznamy. Výkazy zůstanou konzistentní pro celý tým.</p>
+                            </div>
+                        </div>
+                        <div class="rounded-2xl border border-amber-300/25 bg-amber-300/10 p-4 text-sm text-amber-50">
+                            Ideální pro týmy, které už měří čas v Kimai a v Jiře řídí vývoj, podporu nebo vyúčtování projektů.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+            <div class="section-card rounded-[28px] p-6 sm:p-8">
+                <div class="max-w-3xl">
+                    <p class="text-sm font-bold uppercase tracking-[0.22em] text-emerald-200">Proč ho týmy používají</p>
+                    <h2 class="mt-2 font-display text-3xl font-bold text-white sm:text-4xl">Zaplňuje mezeru mezi měřením času a výkazy projektů.</h2>
+                    <p class="mt-3 text-lg text-slate-300">Kimai zůstává pohodlné pro ty, kdo zapisují čas. Jira zůstává přesná pro ty, kdo řídí projekty.</p>
+                </div>
+
+                <div class="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+                    <article class="rounded-2xl border border-slate-400/20 bg-slate-950/45 p-5">
+                        <div class="text-2xl">⚡</div>
+                        <h3 class="mt-3 text-xl font-bold text-white">Automatická synchronizace</h3>
+                        <p class="mt-2 text-slate-400">Vytvořte, upravte nebo smažte časový záznam v Kimai a změna se automaticky promítne do worklogů v Jiře.</p>
+                    </article>
+                    <article class="rounded-2xl border border-slate-400/20 bg-slate-950/45 p-5">
+                        <div class="text-2xl">📥</div>
+                        <h3 class="mt-3 text-xl font-bold text-white">Import úkolů z Jiry</h3>
+                        <p class="mt-2 text-slate-400">Načtěte otevřené úkoly z Jiry do Kimai jako činnosti, aby tým zapisoval čas ke správné práci.</p>
+                    </article>
+                    <article class="rounded-2xl border border-slate-400/20 bg-slate-950/45 p-5">
+                        <div class="text-2xl">🔐</div>
+                        <h3 class="mt-3 text-xl font-bold text-white">Bezpečné přístupové údaje</h3>
+                        <p class="mt-2 text-slate-400">API tokeny Jiry se ukládají pro každého uživatele a projekt zvlášť, šifrované AES-256, s přehlednou správou.</p>
+                    </article>
+                    <article class="rounded-2xl border border-slate-400/20 bg-slate-950/45 p-5">
+                        <div class="text-2xl">🧮</div>
+                        <h3 class="mt-3 text-xl font-bold text-white">Flexibilní fakturace</h3>
+                        <p class="mt-2 text-slate-400">Násobitel času pro projekty, kde je potřeba upravit vykázanou dobu kvůli fakturaci nebo interním pravidlům.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+            <div class="grid gap-6 lg:grid-cols-2">
+                <article class="section-card overflow-hidden rounded-[28px] p-4 sm:p-5">
+                    <div class="mb-4 flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-bold uppercase tracking-[0.18em] text-sky-200">Snímek obrazovky</p>
+                            <h3 class="font-display text-2xl font-bold text-white">Osobní přístup do Jiry</h3>
+                        </div>
+                        <span class="rounded-full border border-slate-400/20 bg-slate-950/40 px-3 py-1 text-xs font-semibold text-slate-200">Přístup podle uživatele</span>
+                    </div>
+                    <img src="../images/jira-credentials.png" alt="Obrazovka Kimai se správou přístupových údajů do Jiry" class="w-full rounded-2xl border border-slate-400/20 shadow-soft" loading="lazy">
+                    <p class="mt-4 text-slate-300">Každý uživatel spravuje přístupové údaje pro projekty, na kterých pracuje – praktické pro skutečné týmy i prostředí s mnoha projekty.</p>
+                </article>
+
+                <article class="section-card overflow-hidden rounded-[28px] p-4 sm:p-5">
+                    <div class="mb-4 flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-bold uppercase tracking-[0.18em] text-emerald-200">Snímek obrazovky</p>
+                            <h3 class="font-display text-2xl font-bold text-white">Napojení na Jiru u projektu</h3>
+                        </div>
+                        <span class="rounded-full border border-slate-400/20 bg-slate-950/40 px-3 py-1 text-xs font-semibold text-slate-200">Snadné nastavení pro správce</span>
+                    </div>
+                    <img src="../images/project-setting.png" alt="Detail projektu v Kimai s nastavením synchronizace s Jirou" class="w-full rounded-2xl border border-slate-400/20 shadow-soft" loading="lazy">
+                    <p class="mt-4 text-slate-300">Instanci Jiry, klíč projektu, volby synchronizace i importované úkoly nastavíte přímo na stránce projektu v Kimai – bez úprav konfiguračních souborů.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+            <div class="section-card rounded-[28px] p-6 sm:p-8">
+                <div class="grid gap-8 lg:grid-cols-[1fr_0.9fr] lg:items-start">
+                    <div>
+                        <p class="text-sm font-bold uppercase tracking-[0.22em] text-amber-200">Rychlý start</p>
+                        <h2 class="mt-2 font-display text-3xl font-bold text-white sm:text-4xl">Rychlá instalace, jednorázové nastavení, pak pracujete jako obvykle.</h2>
+                        <ul class="mt-5 space-y-3 text-base text-slate-300">
+                            <li class="flex gap-3"><span class="mt-1 h-2.5 w-2.5 rounded-full bg-emerald-300"></span><span>Stáhněte nejnovější veřejný ZIP z GitHubu a rozbalte ho do adresáře pluginů Kimai.</span></li>
+                            <li class="flex gap-3"><span class="mt-1 h-2.5 w-2.5 rounded-full bg-sky-300"></span><span>Spusťte instalační příkaz, aktivujte licenci a v Kimai vyplňte údaje o projektu v Jiře.</span></li>
+                            <li class="flex gap-3"><span class="mt-1 h-2.5 w-2.5 rounded-full bg-amber-300"></span><span>Importujte úkoly a synchronizujte worklogy s klíči úkolů, které tým už používá.</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="rounded-[24px] border border-slate-400/20 bg-slate-950/55 p-5 shadow-soft">
+                        <div class="mb-3 text-sm font-semibold uppercase tracking-[0.16em] text-slate-300">Instalační příkaz</div>
+                        <pre class="overflow-x-auto rounded-2xl bg-black/40 p-4 text-sm leading-6 text-slate-200">bin/console kimai:bundle:kimaijirasync:install</pre>
+                        <div class="mt-4 grid gap-3 text-sm text-slate-300">
+                            <div class="rounded-2xl border border-slate-400/20 px-4 py-3">Podporuje Kimai 2.0+</div>
+                            <div class="rounded-2xl border border-slate-400/20 px-4 py-3">Vyžaduje PHP 8.2+</div>
+                            <div class="rounded-2xl border border-slate-400/20 px-4 py-3">Funguje s Jira Cloud i Server/Data Center</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6 lg:px-8 lg:pb-24">
+            <div class="section-card rounded-[32px] p-6 sm:p-8 lg:p-10">
+                <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+                    <div class="max-w-2xl">
+                        <p class="text-sm font-bold uppercase tracking-[0.22em] text-emerald-200">Připraveno k použití</p>
+                        <h2 class="mt-2 font-display text-3xl font-bold text-white sm:text-4xl">Ať Kimai a Jira fungují jako jeden celek.</h2>
+                        <p class="mt-3 text-lg text-slate-300">Stáhněte nejnovější veřejnou verzi, nebo rovnou kupte licenci a nasaďte plugin pro svůj tým.</p>
+                    </div>
+                    <div class="flex flex-col gap-3 sm:flex-row">
+                        <a href="https://github.com/Cuchulain/kimai-jira-sync-assets/tree/main/dist"
+                           data-umami-event="public-release"
+                           data-umami-event-placement="bottom"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="inline-flex items-center justify-center rounded-full border border-slate-300/30 px-6 py-3 text-base font-semibold text-white transition hover:border-sky-300/60 hover:bg-slate-900/40">
+                            Zobrazit veřejné vydání
+                        </a>
+                        <a href="https://witcher.lemonsqueezy.com/checkout/buy/04e1eaf8-8595-4272-b30a-597ff53a2988"
+                           data-umami-event="buy-click"
+                           data-umami-event-placement="bottom"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="inline-flex items-center justify-center rounded-full bg-emerald-300 px-6 py-3 text-base font-bold text-slate-950 transition hover:bg-emerald-200">
+                            Koupit na Lemon Squeezy
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 flex justify-center">
+                <div class="ph-badge">
+                    <a href="https://www.producthunt.com/products/kimai-jira-sync?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-kimai-jira-sync" target="_blank" rel="noopener noreferrer">
+                        <img alt="Kimai Jira Sync - Sync Kimai time tracking with Jira worklogs | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1125238&amp;theme=dark&amp;t=1776346332732" loading="lazy">
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="mx-auto max-w-7xl px-4 pb-8 text-center sm:px-6 lg:px-8">
+        <div class="border-t border-slate-400/10 pt-5 text-sm text-slate-400">
+            Vytvořil <a href="https://github.com/Cuchulain" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-200 transition hover:text-emerald-200">Jan Čejka</a> · © 2026
+        </div>
+    </footer>
+</div>
+</body>
+</html>
