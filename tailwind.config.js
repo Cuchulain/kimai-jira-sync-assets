@@ -3,19 +3,31 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        ink: '#07111f',
-        panel: '#0c1728',
-        line: 'rgba(148, 163, 184, 0.22)',
-        mint: '#76e5c9',
-        sky: '#83cfff',
-        gold: '#ffd77a'
+        mist: '#eef4f3',
+        paper: '#fcfefd',
+        ink: '#0f1d2b',
+        muted: '#566776',
+        line: '#d8e4e4',
+        teal: {
+          50: '#e5f6f1',
+          100: '#c4eadf',
+          500: '#0e9775',
+          600: '#0b7f63',
+          700: '#08654f'
+        },
+        amber: {
+          50: '#fdf5e3',
+          200: '#f3dca6',
+          800: '#7a5410'
+        }
       },
       fontFamily: {
-        display: ['Syne', 'sans-serif'],
-        body: ['"Source Sans 3"', 'sans-serif']
+        display: ['Inter', 'sans-serif'],
+        body: ['Inter', 'sans-serif']
       },
       boxShadow: {
-        soft: '0 20px 70px rgba(7, 17, 31, 0.35)'
+        soft: '0 24px 60px -24px rgba(15, 45, 55, 0.28)',
+        card: '0 1px 2px rgba(15, 45, 55, 0.06), 0 10px 30px -18px rgba(15, 45, 55, 0.25)'
       }
     }
   },
